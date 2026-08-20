@@ -1,8 +1,8 @@
 # Qu-cia-grupo
 
-Página de redirecionamento automático para o grupo do WhatsApp, feita para uso em anúncios (Meta Ads).
+Página de redirecionamento automático (sem conteúdo visível) para o grupo do WhatsApp, feita para uso em anúncios (Meta Ads).
 
-- `index.html`: página única, sem dependências externas. Mostra uma tela de carregamento por ~1.8s e redireciona automaticamente para o link do grupo. Inclui também um botão "Entrar no Grupo" e um fallback via `<meta http-equiv="refresh">` para navegadores com JavaScript desabilitado.
+- `index.html`: sem landing page, sem botão, sem tela de carregamento. Assim que a página abre, `window.location.replace(...)` dispara o redirecionamento imediato para o link do grupo, com `<meta http-equiv="refresh" content="0;...">` como gatilho de fallback caso o JavaScript esteja desabilitado.
 
 ## Como publicar (GitHub Pages)
 
