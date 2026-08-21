@@ -2,7 +2,7 @@
 
 Página de redirecionamento automático (sem conteúdo visível) para o grupo do WhatsApp, feita para uso em anúncios (Meta Ads).
 
-- `index.html`: sem landing page, sem botão, sem tela de carregamento. A página abre em branco e, após 3 segundos, `window.location.replace(...)` dispara o redirecionamento para o link do grupo, com `<meta http-equiv="refresh" content="3;...">` como gatilho de fallback caso o JavaScript esteja desabilitado.
+- `index.html`: página simples com a mensagem "Você está sendo direcionado(a) em 5 segundos..." e um contador regressivo. Após 5 segundos, `window.location.replace(...)` dispara o redirecionamento, com `<meta http-equiv="refresh" content="5;...">` como gatilho de fallback caso o JavaScript esteja desabilitado. A mensagem não menciona "grupo" para não afastar quem prefere não entrar.
 
 ## Como publicar (GitHub Pages)
 
