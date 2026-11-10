@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Encurtador de links</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #0b141a;
+    color: #e9edef;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  body { padding: 32px 16px 48px; }
+  main { max-width: 560px; margin: 0 auto; }
+  h1 { font-size: 24px; margin: 0 0 6px; }
+  .sub { color: #8696a0; font-size: 15px; margin: 0 0 24px; line-height: 1.5; }
+  .card {
+    background: #111b21;
+    border: 1px solid #22303a;
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  label.campo, legend {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #8696a0;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 0 0 8px;
+    padding: 0;
+  }
+  input[type="url"], input[type="text"] {
+    width: 100%;
+    padding: 13px 14px;
+    font-size: 16px;
+    color: #e9edef;
+    background: #0b141a;
+    border: 1px solid #2a3942;
+    border-radius: 10px;
+    outline: none;
+  }
+  input[type="url"]:focus, input[type="text"]:focus { border-color: #25D366; }
+  fieldset { border: 0; padding: 0; margin: 18px 0 0; }
+  .modos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .modo { position: relative; }
+  .modo input { position: absolute; opacity: 0; inset: 0; }
+  .modo span {
+    display: block;
+    padding: 12px 14px;
+    border: 1px solid #2a3942;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .modo small { display: block; font-weight: 400; color: #8696a0; font-size: 13px; margin-top: 2px; }
+  .modo input:checked + span { border-color: #25D366; background: rgba(37,211,102,0.08); }
+  .modo input:focus-visible + span { outline: 2px solid #25D366; outline-offset: 2px; }
+  button {
+    font: inherit;
+    font-weight: 700;
+    border: 0;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .primario {
+    width: 100%;
+    margin-top: 18px;
+    padding: 14px;
+    font-size: 16px;
+    color: #0b141a;
+    background: #25D366;
+  }
+  .primario:hover { background: #1fbe5b; }
+  .secundario {
+    padding: 9px 14px;
+    font-size: 14px;
+    color: #e9edef;
+    background: #2a3942;
+    white-space: nowrap;
+  }
+  .secundario:hover { background: #34454f; }
+  .erro { color: #ff8a80; font-size: 14px; margin: 10px 0 0; }
+  .linha { display: flex; gap: 8px; align-items: center; }
+  .linha input { flex: 1; min-width: 0; }
+  .acoes { display: flex; gap: 14px; align-items: center; margin-top: 12px; font-size: 14px; }
+  a { color: #25D366; }
+  .dica { color: #8696a0; font-size: 13px; line-height: 1.5; margin: 12px 0 0; }
+  h2 { font-size: 15px; margin: 0 0 12px; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 10px 0;
+    border-top: 1px solid #22303a;
+  }
+  li:first-child { border-top: 0; padding-top: 0; }
+  .item { flex: 1; min-width: 0; }
+  .item b, .item span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .item b { font-size: 14px; font-weight: 600; }
+  .item span { font-size: 13px; color: #8696a0; }
+  .tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 6px;
+    background: #2a3942;
+    color: #8696a0;
+    white-space: nowrap;
+  }
+  .topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .topo h2 { margin: 0; }
+  .limpar { background: none; color: #8696a0; font-size: 13px; font-weight: 400; padding: 0; text-decoration: underline; }
+  [hidden] { display: none !important; }
+  @media (max-width: 420px) {
+    .modos { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Encurtador de links</h1>
+  <p class="sub">Cole o link de destino, escolha como ele abre e copie o link gerado.</p>
+
+  <form class="card" id="form" novalidate>
+    <label class="campo" for="url">Link de destino</label>
+    <input type="url" id="url" placeholder="https://chat.whatsapp.com/..." autocomplete="off" autocapitalize="off" spellcheck="false" required>
+
+    <fieldset>
+      <legend>Como abrir</legend>
+      <div class="modos">
+        <label class="modo">
+          <input type="radio" name="modo" value="d" checked>
+          <span>Direto<small>Abre o destino na hora</small></span>
+        </label>
+        <label class="modo">
+          <input type="radio" name="modo" value="t">
+          <span>Timer de 5s<small>Mostra contagem antes de abrir</small></span>
+        </label>
+      </div>
+    </fieldset>
+
+    <p class="erro" id="erro" role="alert" hidden></p>
+    <button type="submit" class="primario">Gerar link</button>
+  </form>
+
+  <section class="card" id="resultado" hidden>
+    <label class="campo" for="saida">Seu link</label>
+    <div class="linha">
+      <input type="text" id="saida" readonly>
+      <button type="button" class="secundario" id="copiar">Copiar</button>
+    </div>
+    <div class="acoes">
+      <a id="testar" href="#" target="_blank" rel="noopener">Testar em nova aba</a>
+    </div>
+    <p class="dica">O destino fica codificado dentro do próprio link, então ele funciona na hora e não expira. Para mudar o destino, gere um link novo.</p>
+  </section>
+
+  <section class="card" id="historico" hidden>
+    <div class="topo">
+      <h2>Últimos links gerados neste navegador</h2>
+      <button type="button" class="limpar" id="limpar">Limpar</button>
+    </div>
+    <ul id="lista"></ul>
+  </section>
+</main>
+
+<script>
+  (function () {
+    var CHAVE = "encurtador:historico";
+    var MAX_HISTORICO = 15;
+
+    var form = document.getElementById("form");
+    var campoUrl = document.getElementById("url");
+    var erro = document.getElementById("erro");
+    var resultado = document.getElementById("resultado");
+    var saida = document.getElementById("saida");
+    var testar = document.getElementById("testar");
+    var copiar = document.getElementById("copiar");
+    var historico = document.getElementById("historico");
+    var lista = document.getElementById("lista");
+
+    // Endereço da página de redirecionamento (/r/), relativo a esta página.
+    var BASE = new URL("r/", window.location.href).href;
+
+    function normalizar(texto) {
+      var t = texto.trim();
+      if (!t) return null;
+      if (!/^[a-z][a-z0-9+.-]*:/i.test(t)) t = "https://" + t;
+      var u;
+      try { u = new URL(t); } catch (e) { return null; }
+      if (u.protocol !== "https:" && u.protocol !== "http:") return null;
+      if (u.hostname.indexOf(".") === -1) return null;
+      return u.href;
+    }
+
+    function codificar(url) {
+      // "https://" é o padrão no redirecionador, então fica fora do código.
+      var curto = url.replace(/^https:\/\//i, "");
+      var bytes = new TextEncoder().encode(curto);
+      var bin = "";
+      for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function gerar(url, modo) {
+      return BASE + "#" + modo + codificar(url);
+    }
+
+    function lerHistorico() {
+      try { return JSON.parse(localStorage.getItem(CHAVE)) || []; } catch (e) { return []; }
+    }
+
+    function salvarHistorico(itens) {
+      try { localStorage.setItem(CHAVE, JSON.stringify(itens)); } catch (e) {}
+    }
+
+    function copiarTexto(texto, botao) {
+      function ok() {
+        var original = botao.textContent;
+        botao.textContent = "Copiado!";
+        setTimeout(function () { botao.textContent = original; }, 1500);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(texto).then(ok, function () { copiarFallback(texto); ok(); });
+      } else {
+        copiarFallback(texto);
+        ok();
+      }
+    }
+
+    function copiarFallback(texto) {
+      var ta = document.createElement("textarea");
+      ta.value = texto;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function desenharHistorico() {
+      var itens = lerHistorico();
+      lista.textContent = "";
+      historico.hidden = itens.length === 0;
+      itens.forEach(function (item) {
+        var li = document.createElement("li");
+
+        var bloco = document.createElement("div");
+        bloco.className = "item";
+        var destino = document.createElement("b");
+        destino.textContent = item.destino;
+        var link = document.createElement("span");
+        link.textContent = item.link;
+        bloco.appendChild(destino);
+        bloco.appendChild(link);
+
+        var tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = item.modo === "t" ? "TIMER 5s" : "DIRETO";
+
+        var botao = document.createElement("button");
+        botao.type = "button";
+        botao.className = "secundario";
+        botao.textContent = "Copiar";
+        botao.addEventListener("click", function () { copiarTexto(item.link, botao); });
+
+        li.appendChild(bloco);
+        li.appendChild(tag);
+        li.appendChild(botao);
+        lista.appendChild(li);
+      });
+    }
+
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var url = normalizar(campoUrl.value);
+      if (!url) {
+        erro.textContent = "Informe um link válido, por exemplo https://seusite.com.br";
+        erro.hidden = false;
+        resultado.hidden = true;
+        campoUrl.focus();
+        return;
+      }
+      erro.hidden = true;
+
+      var modo = form.elements.modo.value;
+      var link = gerar(url, modo);
+
+      saida.value = link;
+      testar.href = link;
+      resultado.hidden = false;
+
+      var itens = lerHistorico().filter(function (i) { return i.link !== link; });
+      itens.unshift({ destino: url, modo: modo, link: link });
+      salvarHistorico(itens.slice(0, MAX_HISTORICO));
+      desenharHistorico();
+    });
+
+    copiar.addEventListener("click", function () { copiarTexto(saida.value, copiar); });
+    saida.addEventListener("focus", function () { saida.select(); });
+    document.getElementById("limpar").addEventListener("click", function () {
+      salvarHistorico([]);
+      desenharHistorico();
+    });
+
+    desenharHistorico();
+  })();
+</script>
+</body>
+</html>
